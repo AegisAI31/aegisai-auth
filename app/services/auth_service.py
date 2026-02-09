@@ -37,3 +37,17 @@ class AuthService:
     @staticmethod
     def generate_token(user: User) -> str:
         return create_access_token(str(user.id), user.role.value)
+
+    @staticmethod
+    def deactivate_user(db: Session, user_id: str) -> Optional[User]:
+        """Soft delete: set is_active to False instead of deleting the user"""
+        try:
+            uuid_obj = UUID(user_id)
+            user = db.query(User).filter(User.id == uuid_obj).first()
+            if user:
+                user.is_active = False
+                db.commit()
+                db.refresh(user)
+            return user
+        except (ValueError, AttributeError):
+            return None
