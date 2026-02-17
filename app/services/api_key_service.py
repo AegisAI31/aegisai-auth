@@ -1,0 +1,68 @@
+from sqlalchemy.orm import Session
+from app.db.models import ApiKey, User
+from app.core.security import generate_api_key, hash_api_key, verify_api_key
+from typing import Optional, Tuple
+from uuid import UUID
+from datetime import datetime
+
+
+class ApiKeyService:
+    @staticmethod
+    def create_api_key(db: Session, user_id: UUID, name: Optional[str] = None) -> Tuple[ApiKey, str]:
+        """Create new API key and return both the model and raw key"""
+        raw_key = generate_api_key()
+        key_hash = hash_api_key(raw_key)
+        
+        api_key = ApiKey(
+            user_id=user_id,
+            key_hash=key_hash,
+            name=name
+        )
+        db.add(api_key)
+        db.commit()
+        db.refresh(api_key)
+        
+        return api_key, raw_key
+    
+    @staticmethod
+    def authenticate_api_key(db: Session, raw_key: str) -> Optional[User]:
+        """Authenticate using API key and return associated user"""
+        if not raw_key.startswith("aegis_"):
+            return None
+        
+        # Get all active API keys
+        api_keys = db.query(ApiKey).filter(ApiKey.is_active == True).all()
+        
+        for api_key in api_keys:
+            if verify_api_key(raw_key, api_key.key_hash):
+                # Update last used timestamp
+                api_key.last_used_at = datetime.utcnow()
+                db.commit()
+                
+                # Return associated user if active
+                user = db.query(User).filter(
+                    User.id == api_key.user_id,
+                    User.is_active == True
+                ).first()
+                return user
+        
+        return None
+    
+    @staticmethod
+    def get_user_api_keys(db: Session, user_id: UUID):
+        """Get all API keys for a user"""
+        return db.query(ApiKey).filter(ApiKey.user_id == user_id).all()
+    
+    @staticmethod
+    def deactivate_api_key(db: Session, key_id: UUID, user_id: UUID) -> bool:
+        """Deactivate an API key (soft delete)"""
+        api_key = db.query(ApiKey).filter(
+            ApiKey.id == key_id,
+            ApiKey.user_id == user_id
+        ).first()
+        
+        if api_key:
+            api_key.is_active = False
+            db.commit()
+            return True
+        return False

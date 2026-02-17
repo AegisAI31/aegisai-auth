@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 from jose import jwt
 import bcrypt
+import secrets
 from app.core.config import settings
 
 
@@ -15,6 +16,25 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     password_bytes = plain_password.encode('utf-8')
     hashed_bytes = hashed_password.encode('utf-8')
     return bcrypt.checkpw(password_bytes, hashed_bytes)
+
+
+def generate_api_key() -> str:
+    """Generate a cryptographically secure API key"""
+    return f"aegis_{secrets.token_urlsafe(32)}"
+
+
+def hash_api_key(api_key: str) -> str:
+    """Hash API key for secure storage"""
+    key_bytes = api_key.encode('utf-8')
+    salt = bcrypt.gensalt()
+    return bcrypt.hashpw(key_bytes, salt).decode('utf-8')
+
+
+def verify_api_key(plain_key: str, hashed_key: str) -> bool:
+    """Verify API key against hash"""
+    key_bytes = plain_key.encode('utf-8')
+    hashed_bytes = hashed_key.encode('utf-8')
+    return bcrypt.checkpw(key_bytes, hashed_bytes)
 
 
 def create_access_token(user_id: str, role: str) -> str:

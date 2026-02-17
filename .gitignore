@@ -37,6 +37,9 @@ pyvenv.cfg
 *.sqlite
 *.sqlite3
 
+# Migrations (one-time scripts)
+migrate_*.py
+
 # IDE
 .vscode/
 .idea/
