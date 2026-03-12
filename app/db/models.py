@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Boolean, DateTime, Enum, ForeignKey
+from sqlalchemy import Column, String, Boolean, DateTime, Enum, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -24,7 +24,15 @@ class User(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    
+
+    # Billing fields
+    stripe_customer_id = Column(String, nullable=True, unique=True, index=True)
+    subscription_id = Column(String, nullable=True, unique=True, index=True)
+    plan_tier = Column(String, default="free", nullable=False)
+    plan_status = Column(String, default="active", nullable=False)
+    eval_count_month = Column(Integer, default=0, nullable=False)
+    billing_period_end = Column(DateTime, nullable=True)
+
     api_keys = relationship("ApiKey", back_populates="user", cascade="all, delete-orphan")
 
 

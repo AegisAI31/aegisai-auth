@@ -20,7 +20,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def generate_api_key() -> str:
     """Generate a cryptographically secure API key"""
-    return f"aegis_{secrets.token_urlsafe(32)}"
+    return f"veldrix_{secrets.token_urlsafe(32)}"
 
 
 def hash_api_key(api_key: str) -> str:
