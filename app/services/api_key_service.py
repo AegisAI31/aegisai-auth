@@ -66,3 +66,18 @@ class ApiKeyService:
             db.commit()
             return True
         return False
+    
+    @staticmethod
+    def update_api_key_name(db: Session, key_id: UUID, user_id: UUID, name: Optional[str]) -> Optional[ApiKey]:
+        """Update an API key name"""
+        api_key = db.query(ApiKey).filter(
+            ApiKey.id == key_id,
+            ApiKey.user_id == user_id
+        ).first()
+        
+        if api_key:
+            api_key.name = name
+            db.commit()
+            db.refresh(api_key)
+            return api_key
+        return None

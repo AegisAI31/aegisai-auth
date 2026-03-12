@@ -50,3 +50,20 @@ def revoke_api_key(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="API key not found"
         )
+
+
+@router.patch("/{key_id}", response_model=ApiKeyResponse)
+def update_api_key(
+    key_id: UUID,
+    key_data: ApiKeyCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update an API key name"""
+    api_key = ApiKeyService.update_api_key_name(db, key_id, current_user.id, key_data.name)
+    if not api_key:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="API key not found"
+        )
+    return api_key
