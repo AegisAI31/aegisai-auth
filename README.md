@@ -1,6 +1,6 @@
 # VeldrixAI Authentication Service
 
-Production-ready authentication and authorization service built with FastAPI, providing JWT-based authentication, API key management, and Stripe billing integration for the VeldrixAI platform.
+Production-ready authentication and authorization service built with FastAPI, providing JWT-based authentication and API key management for the AegisAI platform.
 
 ## Features
 
